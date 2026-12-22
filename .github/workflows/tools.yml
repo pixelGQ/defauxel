@@ -1,0 +1,31 @@
+name: tools
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        type: choice
+        options: [samples, measure]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - if: inputs.what == 'measure'
+        run: python tools/measure.py
+      - if: inputs.what == 'samples'
+        run: python tools/sample_pictures.py out
+      - if: inputs.what == 'samples'
+        uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: out
+          retention-days: 7
